@@ -471,6 +471,12 @@ def main():
         help="Number of beams for beam search. Use 1 for greedy/sampling"
     )
     parser.add_argument(
+        "--output_file",
+        type=str,
+        required=False,
+        help="Path to save full transcription results as JSON"
+    )
+    parser.add_argument(
         "--attn_implementation",
         type=str,
         default="auto",
@@ -573,6 +579,20 @@ def main():
     for result in all_results:
         print("\n" + "-"*60)
         print_result(result)
+
+    # Save results to file if requested
+    if args.output_file:
+        output_data = []
+        for result in all_results:
+            output_data.append({
+                "file": result["file"] if isinstance(result["file"], str) else str(result["file"]),
+                "raw_text": result["raw_text"],
+                "segments": result["segments"],
+                "generation_time": result["generation_time"],
+            })
+        with open(args.output_file, "w", encoding="utf-8") as f:
+            json.dump(output_data, f, indent=2, ensure_ascii=False)
+        print(f"\nResults saved to {args.output_file}")
 
 
 if __name__ == "__main__":
